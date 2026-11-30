@@ -427,3 +427,242 @@ p(s)=\det(sI-A),\\
 \text{Scalar channel zeros: simplify }G_{ij}(s)\text{, then solve its numerator }=0.
 \end{gathered}}
 $$
+
+# CBE 162 — Four Transfer Functions: Step Responses and First-Order Approximation
+
+ understand how poles, zeros, gain, time constants, and damping ratio explain the **unit-step response**, and when a standard first-order model is a useful approximation.
+
+> **Answer key:** (a) Yes — critically damped; (b) No — lead–lag with a large instantaneous overshoot; (c) Yes — overdamped with a dominant slow pole; (d) No — underdamped. These are the source's qualitative judgments; a first-order approximation is not mathematically exact for (a) or (c).
+
+## 1. Problem statement
+
+For the following process transfer functions, compare their responses to a positive unit step and assess whether a **standard zero-free first-order transfer function** adequately captures the response:
+
+| Case | Process transfer function | Key behavior | Key's first-order approximation verdict |
+|---|---|---|---|
+| (a) | $G_1(s)=\dfrac{K}{(10s+1)(10s+1)}$ | Critically damped, two repeated real poles | **Yes (qualitative)** |
+| (b) | $G_2(s)=K\dfrac{20s+1}{10s+1}$ | Lead–lag; jumps above the final value | **No** |
+| (c) | $G_3(s)=K\dfrac{0.5s+1}{(10s+1)(s+1)}$ | Overdamped; one slow dominant pole | **Yes** |
+| (d) | $G_4(s)=\dfrac{K}{100s^2+10s+1}$ | Underdamped; oscillatory overshoot | **No** |
+
+We choose **$K=1$** for plotting. All four transfer functions have the same DC gain $G_i(0)=1$, so their different responses arise from their dynamics, not different final values. Time is in the units implicit in the given coefficients.
+
+## 2. Theory: from transfer function to step response
+
+For a linear time-invariant process with **zero initial deviations**:
+
+$$
+G(s) = \frac{Y(s)}{U(s)} \quad \Rightarrow \quad Y(s) = G(s)U(s).
+$$
+
+A unit step $u(t) = 1$ for $t \geq 0$ has transform $U(s) = 1/s$. Thus:
+
+$$
+\boxed{Y(s) = \frac{G(s)}{s}}, \qquad y(t) = \mathcal{L}^{-1}\left\lbrace\frac{G(s)}{s}\right\rbrace.
+$$
+
+For stable processes, the final value theorem gives:
+
+$$y(\infty)=\lim_{s\to0}sY(s)=G(0)=K.$$
+
+The initial value theorem gives:
+
+$$y(0^+)=\lim_{s\to\infty}sY(s)=\lim_{s\to\infty}G(s),$$
+
+where the limit is applicable. In particular, if numerator and denominator have the same degree, a nonzero direct-feedthrough term may cause an **instantaneous jump** at $t=0^+$.
+
+### Standard forms and definitions
+
+**Zero-free first-order process:**
+
+$$G_{\mathrm{FO}}(s)=\frac{K}{\tau s+1},\qquad y_{\mathrm{FO}}(t)=K(1-e^{-t/\tau}).$$
+
+For $\tau>0$, its response is monotonic. At $t=\tau$, it has completed about $63.2\%$ of its change.
+
+**Second-order process without a numerator zero:**
+
+$$G_{\mathrm{SO}}(s)=\frac{K\omega_n^2}{s^2+2\zeta\omega_ns+\omega_n^2}.$$
+
+- $\omega_n$: natural frequency; $\zeta$: dimensionless damping ratio.
+- $\zeta=1$: critically damped (repeated real pole).
+- $\zeta>1$: overdamped (distinct real negative poles).
+- $0<\zeta<1$: underdamped (complex-conjugate poles, damped oscillations).
+
+**Lead–lag process:**
+
+$$G(s)=K\frac{\tau_zs+1}{\tau_ps+1}.$$
+
+The zero influences the transient, and equal numerator/denominator degree yields a direct-feedthrough path. It may not behave like a standard zero-free first-order model even if its denominator is first degree.
+
+## 3. Case (a) — Critically damped
+
+$$G_1(s)=\frac{K}{(10s+1)^2}=\frac{K}{100s^2+20s+1}.$$
+
+Normalize the denominator by 100:
+
+$$s^2+0.2s+0.01.$$
+
+Compare with $s^2+2\zeta\omega_ns+\omega_n^2$:
+
+$$\omega_n=0.1,\qquad 2\zeta\omega_n=0.2 \quad\Rightarrow\quad \boxed{\zeta=1}.$$
+
+The repeated poles are $s=-0.1,-0.1$. For a unit step:
+
+$$Y_1(s)=\frac{K}{s(10s+1)^2}.$$
+
+Inverse Laplace gives:
+
+$$\boxed{y_1(t)=K\left[1-\left(1+\frac{t}{10}\right)e^{-t/10}\right]}.$$
+
+Checks: $y_1(0^+)=0$ and $y_1(\infty)=K$. The response has no oscillation or overshoot, so the **supplied key accepts a qualitative first-order approximation**. **Caution:** repeated poles mean the response is genuinely second order, with zero initial slope; a zero-free first-order model cannot match that early-time curvature exactly.
+
+## 4. Case (b) — Lead–lag with instantaneous jump
+
+$$G_2(s)=K\frac{20s+1}{10s+1}.$$
+
+The normalized parameters are $\tau_z=20$ and $\tau_p=10$, giving a **zero** at $s=-0.05$ and a **pole** at $s=-0.1$. Both are in the left half-plane: the process is stable and minimum-phase.
+
+For a unit step:
+
+$$\frac{Y_2(s)}K=\frac{20s+1}{s(10s+1)}=\frac1s+\frac1{s+0.1}.$$
+
+Thus:
+
+$$\boxed{y_2(t)=K(1+e^{-0.1t}),\quad t\geq0}.$$
+
+Initial and final values:
+
+$$y_2(0^+)=2K,\qquad y_2(\infty)=K.$$
+
+The output **jumps immediately from 0 to $2K$**, then decays monotonically to $K$. For $K>0$, this is a 100% overshoot relative to the final change, caused by direct feedthrough and the numerator zero, **not** by complex poles. A standard zero-free first-order model begins at zero and cannot reproduce the jump or this overshoot. **Answer: No.**
+
+> Note: "Lead–lag" is a family of first-degree numerator/denominator transfer functions; the specific lag/lead classification depends on the relative time constants. Here the numerator time constant exceeds the denominator time constant.
+
+## 5. Case (c) — Overdamped with a dominant pole
+
+$$G_3(s)=K\frac{0.5s+1}{(10s+1)(s+1)}=K\frac{0.5s+1}{10s^2+11s+1}.$$
+
+Divide the denominator by 10 to match standard form:
+
+$$s^2+1.1s+0.1.$$
+
+Therefore:
+
+$$\omega_n=\sqrt{0.1}\approx0.3162,\qquad
+\zeta=\frac{1.1}{2\sqrt{0.1}}\approx\boxed{1.739}>1.$$
+
+Poles and zero:
+
+$$p_1=-0.1\;(\tau=10),\qquad p_2=-1\;(\tau=1),\qquad z=-2\;(\tau_z=0.5).$$
+
+For a unit step, partial fractions give:
+
+$$\frac{Y_3(s)}K=\frac1s-\frac{19}{18}\frac1{s+0.1}+\frac1{18}\frac1{s+1}.$$
+
+Hence:
+
+$$\boxed{y_3(t)=K\left(1-\frac{19}{18}e^{-0.1t}+\frac1{18}e^{-t}\right)}.$$
+
+There is no step jump or overshoot. The fast term $e^{-t}$ dies out much sooner than the slow term $e^{-0.1t}$. Since the slow pole dominates, the simplified model
+
+$$\boxed{G_{3,\mathrm{approx}}(s)=\frac{K}{10s+1}}$$
+
+is often useful at longer time scales. It is **not exact** and will differ during the initial transient. **Answer: Yes.**
+
+## 6. Case (d) — Underdamped oscillatory response
+
+$$G_4(s)=\frac{K}{100s^2+10s+1}.$$
+
+Normalize:
+
+$$G_4(s)=\frac{K/100}{s^2+0.1s+0.01}.$$
+
+Match $s^2+2\zeta\omega_ns+\omega_n^2$:
+
+$$\omega_n=0.1,\qquad 2\zeta(0.1)=0.1\quad\Rightarrow\quad\boxed{\zeta=0.5}.$$
+
+Its poles are:
+
+$$\boxed{s=-0.05\pm j0.08660}.$$
+
+The damped natural frequency is:
+
+$$\omega_d=\omega_n\sqrt{1-\zeta^2}\approx0.08660.$$
+
+The exact unit-step response is:
+
+$$\boxed{y_4(t)=K\left[1-e^{-0.05t}\left(\cos(\omega_dt)+\frac{0.05}{\omega_d}\sin(\omega_dt)\right)\right]}.$$
+
+The maximum fractional overshoot is:
+
+$$
+M_p = \exp\left[-\frac{\pi\zeta}{\sqrt{1-\zeta^2}}\right] \approx \boxed{0.163\;(16.3\%)}.
+$$
+
+The oscillatory overshoot cannot be represented by a stable, zero-free first-order process. **Answer: No.**
+
+## 7.plot all four unit-step responses
+
+
+
+```python
+from pathlib import Path
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy import signal
+
+K = 1.0
+T_END = 150.0
+t = np.linspace(0, T_END, 3001)
+
+systems = {
+    "(a) Critically damped": signal.TransferFunction([K], [100, 20, 1]),
+    "(b) Lead–lag": signal.TransferFunction([20*K, K], [10, 1]),
+    "(c) Overdamped": signal.TransferFunction([0.5*K, K], [10, 11, 1]),
+    "(d) Underdamped": signal.TransferFunction([K], [100, 10, 1]),
+}
+
+fig, ax = plt.subplots(figsize=(11, 6))
+for label, system in systems.items():
+    time, response = signal.step(system, T=t)
+    ax.plot(time, response, linewidth=2, label=label)
+
+ax.axhline(K, linestyle="--", alpha=0.6, label="Final value K=1")
+ax.set(xlabel="Time (model units)", ylabel="Output deviation y(t)",
+       title="CBE 162 — Unit-Step Responses", xlim=(0, T_END))
+ax.legend()
+ax.grid(alpha=0.3)
+fig.tight_layout()
+fig.savefig(Path(__file__).with_name("four_step_responses.png"), dpi=180)
+plt.show()
+```
+
+![Four unit-step responses](four_step_responses.png)
+
+**Reading the figure:** (a) and (c) rise without overshoot; (b) jumps immediately to 2 then decays to 1; (d) overshoots and oscillates before settling at 1.
+
+## 8. Exam comparison and takeaways
+
+| Feature | (a) | (b) | (c) | (d) |
+|---|---|---|---|---|
+| Characteristic poles | $-0.1,-0.1$ | $-0.1$ | $-0.1,-1$ | $-0.05\pm j0.0866$ |
+| Finite zero | None | $-0.05$ | $-2$ | None |
+| $y(0^+)$ for unit step, $K=1$ | 0 | 2 | 0 | 0 |
+| $y(\infty)$, $K=1$ | 1 | 1 | 1 | 1 |
+| Oscillation | No | No | No | Yes |
+| Overshoot | No | Yes, instantaneous | No | Yes, ≈16.3% |
+| Key's first-order approximation verdict | Yes | No | Yes | No |
+
+**Critical distinctions:**
+
+1. **Order** is determined by the poles of the reduced transfer function, not merely by whether a response looks smooth.
+2. **Damping** describes the second-order denominator's poles, but numerator zeros can affect overshoot independently.
+3. A **first-order approximation** means replacing the dynamic behavior with $K/(\tau s+1)$; it may be useful even when the true model is second order, but it must be validated against the desired accuracy.
+4. A **right-half-plane zero** can cause inverse response, but none of these four examples has a right-half-plane zero.
+5. The plot distinguishes the four shapes more effectively than their identical steady-state gain $K$.
+
+
+
+The formulas in this document use the given transfer functions and the supplied answer-key classifications. The detailed inverse Laplace responses, pole/zero calculations, and approximation caveats are supplementary derivations.
+
+
