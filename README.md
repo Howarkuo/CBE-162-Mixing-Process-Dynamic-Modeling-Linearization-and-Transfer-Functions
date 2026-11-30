@@ -1,4 +1,4 @@
-# CBE 162 — Well-Mixed Blending Vessel: Modeling and Transfer-Function Analysis + Proportional Control of a Stirred-Tank Blending System
+# CBE 162 — Well-Mixed Blending Vessel: Modeling and Transfer-Function Analysis + Proportional Control of a Stirred-Tank Blending System +  CSTR Dynamics with HPLC Measurement Delay
 <img width="456" height="285" alt="Screenshot 2026-11-29 at 10 34 39 PM" src="https://github.com/user-attachments/assets/ce88b2e9-ef62-4084-9dc8-c27a0dae57c3" />
 
 
@@ -664,5 +664,416 @@ plt.show()
 
 
 The formulas in this document use the given transfer functions and the supplied answer-key classifications. The detailed inverse Laplace responses, pole/zero calculations, and approximation caveats are supplementary derivations.
+
+# CBE 162 — CSTR Dynamics with HPLC Measurement Delay
+
+**Study notes for Problem 3: transfer functions, time delay, stability, and step responses**  
+Reference framework: CBE/CHMENG 162 Process Dynamics and Control.  
+**Scope:** This document follows the problem statement and worked solution supplied for Parts (a)–(d). The two differential equations are **given as the process model**; they are not derived from a new physical CSTR mass balance here.
+
+## Problem statement and variables
+
+Species A reacts to form B in a continuously stirred tank reactor (CSTR). The inlet concentration of A is constant, but the inlet flowrate can be manipulated. The process model is written in **deviation variables**:
+
+$$
+\frac{dV}{dt}=-0.5V+F_{in}+0.5C_A,
+$$
+
+$$
+\frac{dC_A}{dt}=-1.5V+F_{in}-0.5C_A.
+$$
+
+The only measured process output is $C_A$. HPLC measurement introduces a **two-minute delay**, so the measured output is
+
+$$y(t)=C_A(t-2)\quad\text{(with the appropriate pre-step history).}$$
+
+| Quantity | Meaning | Role |
+|---|---|---|
+| $V(t)$ | Liquid volume deviation | Internal state |
+| $C_A(t)$ | A concentration deviation | Internal state and undelayed process output |
+| $F_{in}(t)$ | Inlet flowrate deviation | Manipulated input |
+| $y(t)$ | Delayed HPLC measurement | **Measured output** |
+| $\theta=2$ min | Measurement dead time | Delay parameter |
+| $s$ | Laplace variable | Units inverse to model time units |
+
+The transfer function sought in Part (a) is specifically **from inlet flowrate to measured concentration**:
+
+$$\boxed{G(s)=\frac{Y(s)}{F_{in}(s)}}.$$
+
+> **Notation:** Uppercase $V(s)$, $C_A(s)$, $F_{in}(s)$, and $Y(s)$ denote Laplace transforms of **deviations**. Transfer-function calculations assume zero initial deviations; they do **not** assume that absolute tank volume or concentration is zero.
+
+---
+
+## Part (a) — Derive the input-to-output transfer function
+
+### Method 1: Eliminate $V$ in the time domain
+
+**1. Isolate volume from the concentration equation.**
+
+Start with
+
+$$\frac{dC_A}{dt}=-1.5V+F_{in}-0.5C_A.$$
+
+Rearrange:
+
+$$1.5V=F_{in}-0.5C_A-\frac{dC_A}{dt}$$
+
+$$\boxed{V=\frac23\left(F_{in}-0.5C_A-\frac{dC_A}{dt}\right).}$$
+
+**2. Differentiate the volume expression.**
+
+$$\boxed{\frac{dV}{dt}=\frac23\left(\frac{dF_{in}}{dt}-0.5\frac{dC_A}{dt}-\frac{d^2C_A}{dt^2}\right).}$$
+
+**3. Substitute $V$ and $dV/dt$ into the volume equation.**
+
+$$\frac{dV}{dt}=-0.5V+F_{in}+0.5C_A$$
+
+becomes
+
+$$
+\frac23\left(\frac{dF_{in}}{dt}-0.5\frac{dC_A}{dt}-\frac{d^2C_A}{dt^2}\right)
+=-\frac13\left(F_{in}-0.5C_A-\frac{dC_A}{dt}\right)+F_{in}+0.5C_A.
+$$
+
+Multiply by $3/2$:
+
+$$
+\frac{dF_{in}}{dt}-0.5\frac{dC_A}{dt}-\frac{d^2C_A}{dt^2}
+=F_{in}+C_A+0.5\frac{dC_A}{dt}.
+$$
+
+Move terms to obtain the **single second-order ODE**:
+
+$$\boxed{\frac{d^2C_A}{dt^2}+\frac{dC_A}{dt}+C_A=\frac{dF_{in}}{dt}-F_{in}.}$$
+
+**4. Apply the Laplace transform with zero initial deviations.**
+
+Recall
+
+$$\mathcal L\left\{\frac{df}{dt}\right\}=sF(s)-f(0),\qquad
+\mathcal L\left\{\frac{d^2f}{dt^2}\right\}=s^2F(s)-sf(0)-f'(0).$$
+
+Under zero initial deviations (and the corresponding zero derivative at the starting operating point),
+
+$$\left(s^2+s+1\right)C_A(s)=(s-1)F_{in}(s).$$
+
+Hence the **undelayed** process transfer function is
+
+$$\boxed{G_p(s)=\frac{C_A(s)}{F_{in}(s)}=\frac{s-1}{s^2+s+1}.}$$
+
+**5. Add the two-minute HPLC measurement delay.**
+
+For a pure delay $\theta$,
+
+$$\mathcal L\{f(t-\theta)\,\mathbf 1_{t\ge\theta}\}=e^{-\theta s}F(s).$$
+
+The sensor sees $Y(s)=e^{-2s}C_A(s)$, so the **measured output** transfer function is
+
+$$\boxed{G(s)=\frac{Y(s)}{F_{in}(s)}=e^{-2s}\frac{s-1}{s^2+s+1}.}$$
+
+This is the answer to Part (a). **The dead time belongs in the measurement/output path, not in the two state-differential equations.**
+
+### Method 2: Derive the same result from state-space and the definition of $G(s)$
+
+This method is useful when the system contains several coupled states or inputs.
+
+**1. Define the state, input, and output explicitly:**
+
+$$
+\mathbf x(t)=\begin{bmatrix}V(t)\\C_A(t)\end{bmatrix},\qquad
+u(t)=F_{in}(t),\qquad
+y(t)=C_A(t-2).
+$$
+
+**2. Define the state matrices:**
+
+$$\dot{\mathbf x}=A\mathbf x+Bu,$$
+
+$$A=\begin{bmatrix}-0.5&0.5\\-1.5&-0.5\end{bmatrix},\qquad
+B=\begin{bmatrix}1\\1\end{bmatrix}.$$
+
+For the undelayed concentration output, use
+
+$$C=\begin{bmatrix}0&1\end{bmatrix},\qquad D=0,\qquad C_A(t)=C\mathbf x(t).$$
+
+**3. Start from the scalar transfer-function definition:**
+
+$$G_p(s)=\frac{C_A(s)}{F_{in}(s)}.$$
+
+In vector form, $\mathbf X(s)$ is the transform of the state vector, and the zero-initial-condition Laplace transform of $\dot{\mathbf x}=A\mathbf x+Bu$ yields
+
+$$s\mathbf X(s)=A\mathbf X(s)+BU(s).$$
+
+Group the state terms:
+
+$$\underbrace{(sI-A)}_{\text{state dynamics}}\mathbf X(s)=BU(s),$$
+
+and left-multiply by the inverse:
+
+$$\boxed{\mathbf X(s)=(sI-A)^{-1}BU(s).}$$
+
+Since $C_A(s)=C\mathbf X(s)$,
+
+$$C_A(s)=C(sI-A)^{-1}BU(s).$$
+
+Divide by $U(s)=F_{in}(s)$:
+
+$$\boxed{G_p(s)=C(sI-A)^{-1}B+D.}$$
+
+For the delayed measurement,
+
+$$\boxed{G(s)=e^{-2s}\left[C(sI-A)^{-1}B+D\right].}$$
+
+**4. Calculate the characteristic polynomial and matrix inverse.**
+
+Construct
+
+$$sI-A=\begin{bmatrix}s+0.5&-0.5\\1.5&s+0.5\end{bmatrix}.$$
+
+The **characteristic polynomial** is defined by
+
+$$\boxed{p(s)=\det(sI-A).}$$
+
+For a $2\times2$ matrix, $\det\!\begin{bmatrix}a&b\\c&d\end{bmatrix}=ad-bc$, so
+
+$$p(s)=(s+0.5)^2-(-0.5)(1.5)=(s+0.5)^2+0.75.$$
+
+Therefore
+
+$$\boxed{p(s)=s^2+s+1.}$$
+
+Apply the $2\times2$ inverse rule:
+
+$$\boxed{(sI-A)^{-1}=\frac{1}{s^2+s+1}
+\begin{bmatrix}s+0.5&0.5\\-1.5&s+0.5\end{bmatrix}.}$$
+
+**5. Multiply the matrices.**
+
+First,
+
+$$ (sI-A)^{-1}B=\frac{1}{s^2+s+1}
+\begin{bmatrix}s+0.5&0.5\\-1.5&s+0.5\end{bmatrix}
+\begin{bmatrix}1\\1\end{bmatrix}
+=\frac{1}{s^2+s+1}\begin{bmatrix}s+1\\s-1\end{bmatrix}.$$
+
+The output selector $C=[0\ \ 1]$ picks the **second** state:
+
+$$C(sI-A)^{-1}B=\frac{s-1}{s^2+s+1}.$$
+
+Finally,
+
+$$\boxed{G(s)=e^{-2s}\frac{s-1}{s^2+s+1},}$$
+
+which agrees exactly with Method 1.
+
+---
+
+## Part (b) — Is the transfer function rational? Use a Padé approximation
+
+A rational transfer function can be written as a **ratio of polynomials in $s$**. The term $e^{-2s}$ is an exponential, so
+
+$$G(s)=e^{-2s}\frac{s-1}{s^2+s+1}$$
+
+is **not rational**.
+
+The problem's solution uses the **first-order Padé approximation**:
+
+$$e^{-\theta s}\approx\frac{1-\frac{\theta}{2}s}{1+\frac{\theta}{2}s}.$$
+
+With $\theta=2$ minutes:
+
+$$\boxed{e^{-2s}\approx\frac{1-s}{1+s}.}$$
+
+Substitute into $G(s)$:
+
+$$G_{\mathrm{Pad\acute e}}(s)=\frac{(1-s)(s-1)}{(1+s)(s^2+s+1)}.$$
+
+Because $1-s=-(s-1)$:
+
+$$\boxed{G_{\mathrm{Pad\acute e}}(s)=-\frac{(s-1)^2}{(s+1)(s^2+s+1)}.}$$
+
+This is now rational. The Padé approximation replaces exact dead time by additional pole-zero dynamics; it does **not** create a physically immediate sensor response in the exact delayed process.
+
+---
+
+## Part (c) — Stability, damping, and inverse response
+
+### Poles and stability
+
+For the undelayed dynamic model, poles are obtained from the characteristic equation
+
+$$\boxed{p(s)=s^2+s+1=0.}$$
+
+Use the quadratic formula:
+
+$$s=\frac{-1\pm\sqrt{1-4}}2=\boxed{-\frac12\pm j\frac{\sqrt3}{2}}.$$
+
+Both poles have negative real parts, so the **undelayed state dynamics are asymptotically stable**. The exact sensor dead time does not destabilize this open-loop input-output system.
+
+With first-order Padé there is **one extra pole**, $s=-1$, which is also stable.
+
+### Damping ratio
+
+Compare the process denominator to the standard second-order form:
+
+$$s^2+2\zeta\omega_ns+\omega_n^2.$$
+
+For $s^2+s+1$,
+
+$$\omega_n^2=1\Longrightarrow\omega_n=1,$$
+
+$$2\zeta\omega_n=1\Longrightarrow\boxed{\zeta=0.5}. $$
+
+Because $0<\zeta<1$, the system has **underdamped natural dynamics** (decaying oscillatory modes). The numerator and sensor delay additionally shape the observed step response.
+
+### Zeros and inverse response
+
+The *undelayed* process numerator is $s-1$, so its finite zero is
+
+$$s-1=0\quad\Longrightarrow\quad\boxed{s_z=+1}. $$
+
+This is a **right-half-plane (RHP) zero**, indicating nonminimum-phase behavior and an initial response opposite to the eventual change for this step-response problem.
+
+The first-order Padé approximation contributes an **additional RHP zero** at $s=+1$. Thus the approximate rational model has a double zero at $+1$:
+
+$$G_{\mathrm{Pad\acute e}}(s)=-\frac{(s-1)^2}{(s+1)(s^2+s+1)}.$$
+
+**Distinction:** The exact delay $e^{-2s}$ does not itself have a finite zero. Its extra RHP zero is a feature of the *Padé approximation*. The original process already has its own RHP zero at $+1$.
+
+### Physical interpretation
+
+A positive flowrate change can cause the *undelayed* concentration to initially move in the direction opposite to its eventual steady-state change. The HPLC system reports that concentration only **after two minutes**. The response cannot be observed before the dead time has elapsed.
+
+---
+
+## Part (d) — Unit-step initial and steady-state measured outputs
+
+For a unit step in inlet flowrate,
+
+$$F_{in}(s)=\frac1s.$$
+
+Hence
+
+$$\boxed{Y(s)=\frac{e^{-2s}(s-1)}{s(s^2+s+1)}.}$$
+
+### Initial value theorem (IVT)
+
+$$y(0^+)=\lim_{s\rightarrow\infty}sY(s).$$
+
+Therefore
+
+$$y(0^+)=\lim_{s\rightarrow\infty}\frac{e^{-2s}(s-1)}{s^2+s+1}=\boxed{0}. $$
+
+**Interpretation:** The measured concentration stays at its initial deviation for the first two minutes. The zero immediate measured response is due to the measurement delay.
+
+### Final value theorem (FVT)
+
+$$y(\infty)=\lim_{s\rightarrow0}sY(s).$$
+
+Therefore
+
+$$y(\infty)=\lim_{s\rightarrow0}\frac{e^{-2s}(s-1)}{s^2+s+1}
+=\frac{1\cdot(-1)}1=\boxed{-1}. $$
+
+The final value theorem is applicable here because the dynamic poles are strictly in the left half-plane. A pure delay does not change the DC gain ($e^{-2s}\rightarrow1$ as $s\rightarrow0$).
+
+### Optional: exact unit-step response in the time domain
+
+For the undelayed concentration, decompose
+
+$$\frac{s-1}{s(s^2+s+1)}=-\frac1s+\frac{s+2}{s^2+s+1}.$$
+
+Complete the square:
+
+$$s^2+s+1=(s+0.5)^2+0.75.$$
+
+The undelayed step response, for $t\ge0$, is
+
+$$\boxed{c_A(t)=-1+e^{-t/2}\left[\cos\left(\frac{\sqrt3}{2}t\right)+\sqrt3\sin\left(\frac{\sqrt3}{2}t\right)\right].}$$
+
+The measured HPLC output is the delayed version:
+
+$$\boxed{
+y(t)=\begin{cases}
+0,&0\le t<2,\\
+-1+e^{-(t-2)/2}\left[\cos\left(\frac{\sqrt3}{2}(t-2)\right)+\sqrt3\sin\left(\frac{\sqrt3}{2}(t-2)\right)\right],&t\ge2.
+\end{cases}}$$
+
+This agrees with the exam endpoints: $y(0^+)=0$ and $y(\infty)=-1$.
+
+---
+
+## Quick exam checklist
+
+| Part | Required result | Check |
+|---|---|---|
+| (a) | $G(s)=e^{-2s}(s-1)/(s^2+s+1)$ | Include measurement delay **after** state dynamics |
+| (b) | Nonrational due to $e^{-2s}$ | First-order Padé: $(1-s)/(1+s)$ |
+| (c) | Stable, underdamped ($\zeta=0.5$), nonminimum-phase | Poles: $-0.5\pm j0.866$; process zero: $+1$ |
+| (d) | $y(0^+)=0$, $y(\infty)=-1$ | Apply IVT and FVT to the **delayed** output |
+
+## Optional: Python code to verify the symbolic transfer function and plot the exact response
+
+Install dependencies:
+
+```bash
+pip install numpy scipy sympy matplotlib
+```
+
+The following code uses symbolic matrix algebra to verify the transfer function and simulates the **exact two-minute delay by time-shifting the undelayed step response**, rather than approximating the delay in the simulation:
+
+```python
+import numpy as np
+import sympy as sp
+import matplotlib.pyplot as plt
+from scipy import signal
+
+# Symbolic state-space derivation
+s = sp.symbols('s')
+A = sp.Matrix([[-sp.Rational(1, 2), sp.Rational(1, 2)],
+               [-sp.Rational(3, 2), -sp.Rational(1, 2)]])
+B = sp.Matrix([1, 1])
+C = sp.Matrix([[0, 1]])
+
+p = sp.factor((s * sp.eye(2) - A).det())
+Gp = sp.factor((C * (s * sp.eye(2) - A).inv() * B)[0])
+Gp_pade = sp.factor(Gp * (1 - s) / (1 + s))
+
+print('Characteristic polynomial:', p)  # s**2 + s + 1
+print('Undelayed transfer function:', Gp) # (s - 1)/(s**2 + s + 1)
+print('First-order Pade approximation:', Gp_pade)
+assert sp.simplify(Gp - (s - 1)/(s**2 + s + 1)) == 0
+
+# Unit-step response of undelayed rational plant
+plant = signal.TransferFunction([1, -1], [1, 1, 1])
+t = np.linspace(0, 20, 2001)
+_, concentration = signal.step(plant, T=t)
+
+# Exact HPLC measurement delay (2 minutes)
+theta = 2.0
+measured = np.zeros_like(t)
+valid = t >= theta
+measured[valid] = np.interp(t[valid] - theta, t, concentration)
+
+fig, ax = plt.subplots(figsize=(9, 5))
+ax.plot(t, concentration, label='Undelayed concentration $C_A(t)$')
+ax.plot(t, measured, label='Measured HPLC output $y(t)$')
+ax.axvline(theta, linestyle=':', label='2-min measurement delay')
+ax.axhline(-1, linestyle='--', label='Final value = -1')
+ax.set(xlabel='Time (min)', ylabel='Output deviation',
+       title='CBE 162 CSTR: Unit-Step Response with HPLC Delay')
+ax.grid(alpha=0.25)
+ax.legend()
+fig.tight_layout()
+fig.savefig('cstr_hplc_step_response.png', dpi=180)
+plt.show()
+```
+
+### Further conceptual distinction
+
+- **Poles**: roots of the characteristic polynomial $\det(sI-A)$, determining the internal natural modes.
+- **Transfer-function zeros**: roots of each reduced scalar numerator, governing numerator dynamics such as possible inverse response.
+- **Delay**: a time shift in measurement; the exact exponential factor makes the transfer function nonrational.
+- **Padé**: replaces a delay by a finite-dimensional rational approximation, adding approximate poles and zeros.
 
 
