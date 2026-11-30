@@ -1,4 +1,4 @@
-# CBE 162 — Well-Mixed Blending Vessel: Modeling and Transfer-Function Analysis
+# CBE 162 — Well-Mixed Blending Vessel: Modeling and Transfer-Function Analysis + Proportional Control of a Stirred-Tank Blending System
 <img width="456" height="285" alt="Screenshot 2026-11-29 at 10 34 39 PM" src="https://github.com/user-attachments/assets/ce88b2e9-ef62-4084-9dc8-c27a0dae57c3" />
 
 
