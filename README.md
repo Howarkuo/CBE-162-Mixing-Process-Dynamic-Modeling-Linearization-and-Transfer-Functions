@@ -1,8 +1,8 @@
 # CBE 162 — Well-Mixed Blending Vessel: Modeling and Transfer-Function Analysis
 
-A worked, GitHub-ready study guide for **Parts (a)–(d)** of a CBE 162 mixing-process problem. The project develops mass balances, linearizes a *separately supplied, explicitly incorrect* model, derives a multivariable transfer-function matrix, and interprets its poles, zeros, stability, and response to step inputs.
+The project develops mass balances, linearizes a *separately supplied, explicitly incorrect* model, derives a multivariable transfer-function matrix, and interprets its poles, zeros, stability, and response to step inputs.
 
-> **Read this distinction first.** Part (a) asks for a physically derived model. Part (b) explicitly instructs the student to linearize a *different (incorrect)* set of equations. Part (c) supplies its **own** state equations, whose sparsity pattern is not identical to the Jacobian of Part (b). Part (d) imposes further hypothetical coefficient assumptions. Each part is handled on its own terms; the models are **not** claimed to be mutually equivalent.
+> Part (a) asks for a physically derived model. Part (b) explicitly instructs the student to linearize a *different (incorrect)* set of equations. Part (c) supplies its **own** state equations, whose sparsity pattern is not identical to the Jacobian of Part (b). Part (d) imposes further hypothetical coefficient assumptions. Each part is handled on its own terms; the models are **not** claimed to be mutually equivalent.
 
 ## Contents
 
