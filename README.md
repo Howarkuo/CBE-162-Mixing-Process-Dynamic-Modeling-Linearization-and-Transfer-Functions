@@ -1,4 +1,6 @@
 # CBE 162 — Well-Mixed Blending Vessel: Modeling and Transfer-Function Analysis
+<img width="456" height="285" alt="Screenshot 2026-11-29 at 10 34 39 PM" src="https://github.com/user-attachments/assets/ce88b2e9-ef62-4084-9dc8-c27a0dae57c3" />
+
 
 The project develops mass balances, linearizes a *separately supplied, explicitly incorrect* model, derives a multivariable transfer-function matrix, and interprets its poles, zeros, stability, and response to step inputs.
 
@@ -32,6 +34,9 @@ A cylindrical, well-mixed tank receives two pure liquid streams and discharges o
 **States:** $[x,h]^T$. **Independent process inputs:** $[q_1,q_2,q]^T$. **Measured outputs:** $[x,h]^T$. All three flow rates can be manipulated independently according to the problem statement; which are actually used as MVs versus treated as DVs depends on the control configuration.
 
 Assumptions from Part (a): perfectly mixed liquid (outlet composition and density equal tank values); stream 1 is pure A ($x_1=1$); stream 2 is pure B ($x_2=0$); constant cross-sectional area; isothermal operation; no reaction; constant inlet densities; density law $\rho=\alpha+\beta x$. Ignore evaporation or any additional sources/sinks. We assume physically admissible $h>0$ and $\rho>0$.
+
+<img width="2048" height="1423" alt="image" src="https://github.com/user-attachments/assets/8a7df2e3-5ba0-4d79-9dd0-8b953fb601c4" />
+<img width="2048" height="1423" alt="image" src="https://github.com/user-attachments/assets/ef086426-a77d-43c9-9f74-6c57101c86bb" />
 
 ## 2. Part (a): Correct nonlinear balances
 
@@ -117,6 +122,10 @@ $$
 These conditions are **not** the same as those of Part (b)'s stipulated incorrect model.
 
 ## 3. Part (b): Linearize the expressly incorrect model
+<img width="2048" height="1423" alt="image" src="https://github.com/user-attachments/assets/71bd92f4-ef21-4eb9-93b7-36678828a7bc" />
+<img width="2048" height="1423" alt="image" src="https://github.com/user-attachments/assets/b0fd4fd3-c1fc-4078-aa47-397a1285e544" />
+<img width="2048" height="1423" alt="image" src="https://github.com/user-attachments/assets/e94de619-5f74-40da-b0ce-0a0c31a51915" />
+
 
 The exam **explicitly** gives the following equations and asks for their linearization, even though they are labeled incorrect:
 
@@ -205,6 +214,7 @@ $$
 **Source consistency note:** The supplied text for Part (c) uses $B_{c,11}=B_{c,12}=0$ and $B_{c,23}=0$, unlike Part (b), where $\bar q_1$ directly affects $\dot{\bar x}$ and $\bar q$ directly affects $\dot{\bar h}$. Additionally, Part (d) assumes all nonzero $b_{ij}>0$, while the coefficient of $\bar q$ in Part (b)'s $\dot{\bar x}$ equation is negative when $\beta>0$. **Treat Parts (c) and (d) as independently stipulated questions rather than claiming they follow exactly from (B3).**
 
 ## 4. Part (c): Transfer-function matrix from its definition
+
 
 Part (c) supplies this **separate** state model:
 
@@ -390,7 +400,7 @@ For a **nonzero scalar transfer function** $G_{ij}(s)=N_{ij}(s)/D_{ij}(s)$, firs
 
 ## 7. Run theexample
 
-
+![mixing_part_d_step_responses.png](mixing_part_d_step_responses.png)
 
 The script:
 
