@@ -1012,15 +1012,11 @@ This agrees with the exam endpoints: $y(0^+)=0$ and $y(\infty)=-1$.
 | (c) | Stable, underdamped ($\zeta=0.5$), nonminimum-phase | Poles: $-0.5\pm j0.866$; process zero: $+1$ |
 | (d) | $y(0^+)=0$, $y(\infty)=-1$ | Apply IVT and FVT to the **delayed** output |
 
-## Optional: Python code to verify the symbolic transfer function and plot the exact response
+## symbolic transfer function and plot the exact response
 
-Install dependencies:
+![unitstep-responsewithhplcdelay.png](unitstep-responsewithhplcdelay.png)
 
-```bash
-pip install numpy scipy sympy matplotlib
-```
-
-The following code uses symbolic matrix algebra to verify the transfer function and simulates the **exact two-minute delay by time-shifting the undelayed step response**, rather than approximating the delay in the simulation:
+symbolic matrix algebra to verify the transfer function and simulates the **exact two-minute delay by time-shifting the undelayed step response**, rather than approximating the delay in the simulation:
 
 ```python
 import numpy as np
